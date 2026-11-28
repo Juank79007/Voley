@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e2233">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Marcador de vóley</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--a:#1a4f80;--b:#b84a14;--bar:#0e2233;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bar);color:#fff;font-family:"Bricolage Grotesque",system-ui,sans-serif;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+.top{padding:10px 14px 8px;text-align:center}
+.top b{font-size:18px}
+.top small{display:block;color:#a9bccb;font-size:13px;margin-top:2px}
+.sets{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.chip{padding:3px 10px;border-radius:99px;background:#1c3649;font-size:14px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0;overflow:hidden}
+.team{background:var(--c);display:flex;flex-direction:column;align-items:center;padding:10px 8px;min-height:0}
+.team:nth-child(1){--c:var(--a)}.team:nth-child(2){--c:var(--b)}
+.team input.nm{width:100%;text-align:center;font:inherit;font-weight:800;font-size:22px;color:#fff;background:none;border:0;border-bottom:2px solid rgba(255,255,255,.35);padding:4px;border-radius:0}
+.sv{height:24px;font-size:15px;margin-top:6px;cursor:pointer}
+.score{flex:1;width:100%;font:inherit;font-weight:800;font-size:clamp(80px,26vw,200px);line-height:1;color:#fff;background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.score:active{transform:scale(.97)}
+.adj{display:none;width:100%;gap:8px;flex-direction:column;margin-bottom:6px}
+body.edit .adj{display:flex}
+.row{display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.22);border-radius:12px;padding:4px 6px;font-size:15px}
+.row span{flex:1;text-align:center}
+.row b{font-size:20px;margin:0 4px}
+.row button{width:46px;height:46px;font:inherit;font-size:24px;font-weight:800;color:#fff;background:rgba(255,255,255,.18);border:0;border-radius:10px;cursor:pointer}
+.minus{font:inherit;font-size:15px;color:#fff;background:rgba(0,0,0,.22);border:0;border-radius:10px;padding:10px 20px;cursor:pointer;margin-bottom:4px}
+body.edit .minus{display:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#msg{text-align:center;font-weight:800;font-size:18px;min-height:30px;padding:6px 10px 0}
+footer{display:flex;gap:8px;padding:8px 10px 10px}
+footer button,footer select{flex:1;font:inherit;font-size:15px;padding:13px 4px;border-radius:12px;border:0;background:#1c3649;color:#fff;cursor:pointer;min-width:0}
+footer button.on{background:#fff;color:#0e2233}
+footer button.warn{background:#c0392b}
+</style>
+</head>
+<body>
+<div class="top"><b id="setn">Set 1</b><small id="tgt"></small><div class="sets" id="sets"></div></div>
+<main>
+  <section class="team">
+    <input class="nm" id="n0" value="Local" aria-label="Nombre del equipo 1" maxlength="14">
+    <div class="sv" id="s0"></div>
+    <button class="score" id="p0" aria-label="Sumar punto al equipo 1">0</button>
+    <div class="adj">
+      <div class="row"><button data-k="p" data-i="0" data-d="-1" aria-label="Quitar punto">−</button><span>Puntos <b id="ap0"></b></span><button data-k="p" data-i="0" data-d="1" aria-label="Añadir punto">+</button></div>
+      <div class="row"><button data-k="s" data-i="0" data-d="-1" aria-label="Quitar set">−</button><span>Sets <b id="as0"></b></span><button data-k="s" data-i="0" data-d="1" aria-label="Añadir set">+</button></div>
+    </div>
+    <button class="minus" id="m0">−1</button>
+  </section>
+  <section class="team">
+    <input class="nm" id="n1" value="Visitante" aria-label="Nombre del equipo 2" maxlength="14">
+    <div class="sv" id="s1"></div>
+    <button class="score" id="p1" aria-label="Sumar punto al equipo 2">0</button>
+    <div class="adj">
+      <div class="row"><button data-k="p" data-i="1" data-d="-1" aria-label="Quitar punto">−</button><span>Puntos <b id="ap1"></b></span><button data-k="p" data-i="1" data-d="1" aria-label="Añadir punto">+</button></div>
+      <div class="row"><button data-k="s" data-i="1" data-d="-1" aria-label="Quitar set">−</button><span>Sets <b id="as1"></b></span><button data-k="s" data-i="1" data-d="1" aria-label="Añadir set">+</button></div>
+    </div>
+    <button class="minus" id="m1">−1</button>
+  </section>
+</main>
+<div id="msg" role="status"></div>
+<footer>
+  <button id="undo">Deshacer</button>
+  <button id="edit">Ajustar</button>
+  <select id="best" aria-label="Formato"><option value="5">Mejor de 5</option><option value="3">Mejor de 3</option></select>
+  <button id="reset">Nuevo partido</button>
+</footer>
+<script>
+var S,KEY="voley-v2",$=function(i){return document.getElementById(i)},armed=0,tm;
+function fresh(){return{names:[$("n0").value||"Local",$("n1").value||"Visitante"],pts:[0,0],sets:[0,0],log:[],serve:0,best:+$("best").value,over:false,hist:[]}}
+function load(){try{var r=localStorage.getItem(KEY);if(r){S=JSON.parse(r);if(!S.hist)S.hist=[];return}}catch(e){}S=fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function need(){return Math.ceil(S.best/2)}
+function target(){return S.sets[0]+S.sets[1]===S.best-1?15:25}
+function snap(){var c=JSON.parse(JSON.stringify(S));delete c.hist;S.hist.push(c);if(S.hist.length>200)S.hist.shift()}
+function point(i){if(S.over)return;snap();S.pts[i]++;S.serve=i;var t=target();
+ if(S.pts[i]>=t&&S.pts[i]-S.pts[1-i]>=2){S.log.push(S.pts.slice());S.sets[i]++;S.pts=[0,0];if(S.sets[i]>=need())S.over=true}
+ render()}
+function minus(i){if(S.over||S.pts[i]===0)return;snap();S.pts[i]--;render()}
+function adjust(k,i,d){snap();
+ if(k==="p")S.pts[i]=Math.max(0,S.pts[i]+d);else S.sets[i]=Math.max(0,S.sets[i]+d);
+ S.over=Math.max(S.sets[0],S.sets[1])>=need();render()}
+function undo(){if(!S.hist.length)return;var h=S.hist;S=h.pop();S.hist=h;render()}
+function render(){
+ for(var i=0;i<2;i++){$("p"+i).textContent=S.pts[i];$("n"+i).value=S.names[i];$("ap"+i).textContent=S.pts[i];$("as"+i).textContent=S.sets[i];$("s"+i).textContent=(S.serve===i&&!S.over)?"🏐 Saca":"· · ·"}
+ $("best").value=S.best;
+ $("setn").textContent=S.over?"Partido terminado":"Set "+(S.sets[0]+S.sets[1]+1);
+ $("tgt").textContent=S.over?"":"A "+target()+" puntos, diferencia de 2";
+ $("sets").innerHTML='<span class="chip">Sets '+S.sets[0]+' – '+S.sets[1]+'</span>'+S.log.map(function(l){return '<span class="chip">'+l[0]+'–'+l[1]+'</span>'}).join("");
+ var m="";if(S.over){var w=S.sets[0]>S.sets[1]?0:1;m="Gana "+S.names[w]+" "+Math.max(S.sets[0],S.sets[1])+"–"+Math.min(S.sets[0],S.sets[1])}
+ else{var t=target();for(var j=0;j<2;j++)if(S.pts[j]>=t-1&&S.pts[j]>S.pts[1-j])m=S.names[j]+(S.sets[j]===need()-1?" tiene punto de partido":" tiene punto de set")}
+ $("msg").textContent=m;save()}
+[0,1].forEach(function(i){
+ $("p"+i).onclick=function(){point(i)};$("m"+i).onclick=function(){minus(i)};
+ $("s"+i).onclick=function(){if(!S.over){S.serve=i;render()}};
+ $("n"+i).oninput=function(){S.names[i]=this.value;save()}});
+Array.prototype.forEach.call(document.querySelectorAll(".adj button"),function(b){b.onclick=function(){adjust(b.dataset.k,+b.dataset.i,+b.dataset.d)}});
+$("undo").onclick=undo;
+$("edit").onclick=function(){document.body.classList.toggle("edit");this.classList.toggle("on")};
+$("best").onchange=function(){S.best=+this.value;S.over=Math.max(S.sets[0],S.sets[1])>=need();render()};
+$("reset").onclick=function(){var b=this;
+ if(!armed&&!S.over&&(S.sets[0]+S.sets[1]+S.pts[0]+S.pts[1])>0){armed=1;b.textContent="¿Seguro? Toca otra vez";b.classList.add("warn");tm=setTimeout(disarm,3500);return}
+ disarm();var n=S.names,bs=S.best;S=fresh();S.names=n;S.best=bs;render()};
+function disarm(){clearTimeout(tm);armed=0;var b=$("reset");b.textContent="Nuevo partido";b.classList.remove("warn")}
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
+load();render();
+</script>
+</body>
+</html>
